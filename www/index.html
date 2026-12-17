@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0F14" />
+    <title>Open World Driving</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0b0f14;
+        color: #f3f6fa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: radial-gradient(ellipse at 50% 40%, #182331 0, #0b0f14 68%);
+      }
+
+      body.preview-mode {
+        display: block;
+        overflow: hidden;
+        padding: 0;
+        background: #0b0f14;
+      }
+
+      body.preview-mode main {
+        display: none;
+      }
+
+      #game-preview {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      main {
+        width: min(100%, 440px);
+        padding: 36px 28px;
+        text-align: center;
+        border: 1px solid #293747;
+        border-radius: 20px;
+        background: rgb(16 23 32 / 88%);
+        box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(1.7rem, 6vw, 2.2rem);
+        letter-spacing: -0.04em;
+      }
+
+      p {
+        margin: 0;
+        color: #aab8c7;
+        line-height: 1.6;
+      }
+
+      button {
+        min-height: 48px;
+        margin-top: 26px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 12px;
+        background: #4aa3ff;
+        color: #07111c;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #d5eaff;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Open World Driving</h1>
+      <p id="status">Connecting to the game… If you are offline, reconnect and try again.</p>
+      <button id="retry" type="button">Retry Connection</button>
+    </main>
+    <script>
+      const gameUrl =
+        "https://strada-passo-sera.lexn8.chatgpt.site/?utm_source=vibegamer.io&utm_medium=referral";
+      const status = document.getElementById("status");
+      const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(
+        window.location.hostname
+      );
+      const isPreview =
+        isLocalhost &&
+        new URLSearchParams(window.location.search).get("preview") === "1";
+
+      if (isPreview) {
+        document.body.classList.add("preview-mode");
+        const frame = document.createElement("iframe");
+        frame.id = "game-preview";
+        frame.title = "Strada driving game preview";
+        frame.allow = "autoplay; fullscreen; gamepad";
+        frame.src = gameUrl;
+        document.body.appendChild(frame);
+
+        const controls = document.createElement("script");
+        controls.src = new URL("touch-controls.js", window.location.href).href;
+        document.head.appendChild(controls);
+      }
+
+      if (!navigator.onLine) {
+        status.textContent = "No internet connection. Reconnect, then retry.";
+      }
+
+      document.getElementById("retry").addEventListener("click", () => {
+        status.textContent = "Trying to reconnect…";
+        window.location.replace(gameUrl);
+      });
+
+      window.addEventListener("offline", () => {
+        status.textContent = "No internet connection. Reconnect, then retry.";
+      });
+
+      window.addEventListener("online", () => {
+        status.textContent = "Connection restored. Tap Retry Connection to continue.";
+      });
+    </script>
+  </body>
+</html>

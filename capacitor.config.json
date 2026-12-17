@@ -1,0 +1,18 @@
+{
+  "appId": "com.rickytriesstuff.openworlddriving",
+  "appName": "Open World Driving",
+  "webDir": "www",
+  "server": {
+    "url": "https://strada-passo-sera.lexn8.chatgpt.site/?utm_source=vibegamer.io&utm_medium=referral",
+    "cleartext": false,
+    "allowNavigation": [
+      "strada-passo-sera.lexn8.chatgpt.site",
+      "*.chatgpt.site"
+    ],
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0B0F14"
+  }
+}
