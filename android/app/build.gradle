@@ -30,7 +30,8 @@ android {
     signingConfigs {
         release {
             if (hasReleaseSigning) {
-                storeFile rootProject.file(keystoreFile)
+                def ksPath = System.getenv("KEYSTORE_FILE")
+                storeFile ksPath ? (file(ksPath).exists() ? file(ksPath) : rootProject.file(ksPath)) : null
                 storePassword keystorePassword
                 keyAlias keyAlias
                 keyPassword keyPassword
