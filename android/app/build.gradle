@@ -6,11 +6,6 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
-def keystoreFile = System.getenv("KEYSTORE_FILE") ?: (file("release-key.jks").exists() ? "release-key.jks" : null)
-def keystorePassword = System.getenv("KEYSTORE_PASSWORD")
-def keyAlias = System.getenv("KEY_ALIAS")
-def keyPassword = System.getenv("KEY_PASSWORD")
-def hasReleaseSigning = keystoreFile && keystorePassword && keyAlias && keyPassword
 
 android {
     namespace = "com.rickytriesstuff.openworlddriving"
@@ -69,4 +64,20 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+android {
+    signingConfigs {
+        release {
+            storeFile file("release-key.jks")
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "OpenWorld2026!"
+            keyAlias System.getenv("KEY_ALIAS") ?: "openworld"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "OpenWorld2026!"
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
 }
