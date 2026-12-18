@@ -66,9 +66,12 @@ jobs:
         if: ${{ env.HAS_RELEASE_KEYSTORE == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > android/app/release-key.jks
           test -s android/app/release-key.jks
+          keytool -list -keystore android/app/release-key.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
 
       - name: Build Android App Bundle
         if: ${{ env.HAS_RELEASE_KEYSTORE == 'true' }}
