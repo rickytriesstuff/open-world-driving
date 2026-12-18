@@ -11,6 +11,11 @@
     ],
     "errorPath": "index.html"
   },
+  "plugins": {
+    "AdMob": {
+      "appId": "ca-app-pub-1800213601722574~8799698050"
+    }
+  },
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#0B0F14"
