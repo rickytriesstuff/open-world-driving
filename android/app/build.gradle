@@ -30,16 +30,14 @@ android {
     signingConfigs {
         release {
             storeFile = file("release-key.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "OpenWorld2026!"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "openworld"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "OpenWorld2026!"
         }
     }
     buildTypes {
         release {
-            if (file("release-key.jks").exists()) {
-                signingConfig = signingConfigs.release
-            }
+            signingConfig = signingConfigs.release
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
