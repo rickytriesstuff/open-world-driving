@@ -32,6 +32,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "ERROR: KEYSTORE_BASE64 is empty"; exit 1; fi
+          mkdir -p "$GITHUB_WORKSPACE/android/app"
           printf "%s" "$KEYSTORE_BASE64" | tr -d "\n\r " | base64 -d > "$GITHUB_WORKSPACE/android/app/release-key.jks"
           keytool -list -keystore "$GITHUB_WORKSPACE/android/app/release-key.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
       - name: Build Android App Bundle
@@ -46,5 +47,6 @@ jobs:
         with:
           name: app-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+
 
 
