@@ -29,12 +29,12 @@ android {
     }
     signingConfigs {
         release {
-            if (hasReleaseSigning) {
-                def ksPath = System.getenv("KEYSTORE_FILE")
-                storeFile ksPath ? (file(ksPath).exists() ? file(ksPath) : rootProject.file(ksPath)) : null
-                storePassword keystorePassword
-                keyAlias keyAlias
-                keyPassword keyPassword
+            def ksPath = System.getenv("KEYSTORE_FILE")
+            if (ksPath) {
+                storeFile = file(ksPath).exists() ? file(ksPath) : rootProject.file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
     }
@@ -48,8 +48,8 @@ android {
         }
     }
     lint {
-        checkReleaseBuilds false
-        abortOnError false
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
