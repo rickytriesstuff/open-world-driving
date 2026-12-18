@@ -9,36 +9,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      HAS_RELEASE_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify release signing secrets
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
-            echo "::error::Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD as repository or environment secrets before running this workflow."
-            exit 1
-          fi
-
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '20'
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Sync Capacitor
-        run: npx cap sync android
+      - name: Install dependencies and sync Capacitor
+        run: npm install && npx cap sync android
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -47,12 +30,11 @@ jobs:
           java-version: '21'
 
       - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
-        working-directory: android
+        run: chmod +x android/gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
         working-directory: android
+        run: ./gradlew assembleDebug
 
       - name: Upload app-debug.apk
         uses: actions/upload-artifact@v4
@@ -69,27 +51,26 @@ jobs:
         shell: bash
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ERROR: KEYSTORE_BASE64 GitHub Secret is empty!"
+            echo "ERROR: KEYSTORE_BASE64 is empty!"
             exit 1
           fi
           mkdir -p "$GITHUB_WORKSPACE/android/app"
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/android/app/release-key.jks"
-          ls -lh "$GITHUB_WORKSPACE/android/app/release-key.jks"
           keytool -list -keystore "$GITHUB_WORKSPACE/android/app/release-key.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
 
       - name: Build Android App Bundle
+        working-directory: android
         env:
           KEYSTORE_FILE: release-key.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew bundleRelease
-        working-directory: android
 
       - name: Upload app-release.aab
-        if: ${{ hashFiles('android/app/build/outputs/bundle/release/*.aab') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
