@@ -17,5 +17,8 @@
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "serve": "^14.2.8"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
   }
 }
