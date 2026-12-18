@@ -1,63 +1,39 @@
 name: Build Android APK and App Bundle
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: npm
-
-      - name: Install dependencies and sync Capacitor
-        run: npm install && npx cap sync android
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+          node-version: "20"
+      - run: npm install && npx cap sync android
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x android/gradlew
-
-      - name: Build debug APK
+          distribution: temurin
+          java-version: "21"
+      - run: chmod +x android/gradlew
+      - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-
-      - name: Upload app-debug.apk
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-
       - name: Restore release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        shell: bash
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ERROR: KEYSTORE_BASE64 is empty!"
-            exit 1
-          fi
-          mkdir -p "$GITHUB_WORKSPACE/android/app"
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$GITHUB_WORKSPACE/android/app/release-key.jks"
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "ERROR: KEYSTORE_BASE64 is empty"; exit 1; fi
+          printf "%s" "$KEYSTORE_BASE64" | tr -d "\n\r " | base64 -d > "$GITHUB_WORKSPACE/android/app/release-key.jks"
           keytool -list -keystore "$GITHUB_WORKSPACE/android/app/release-key.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
-
       - name: Build Android App Bundle
         working-directory: android
         env:
@@ -66,11 +42,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew bundleRelease
-
-      - name: Upload app-release.aab
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
+
 
